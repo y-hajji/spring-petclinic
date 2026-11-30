@@ -25,12 +25,6 @@ environment {
             }
         }
 
-        stage('Deliver') {
-            steps {
-                sh './jenkins/scripts/deliver.sh'
-            }
-        }
-
         stage('Archive') {
             steps {
                 archiveArtifacts artifacts: 'target/*.jar'
