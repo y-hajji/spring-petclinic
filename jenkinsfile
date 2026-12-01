@@ -29,5 +29,10 @@ environment {
                 archiveArtifacts artifacts: 'target/*.jar'
             }
         }
+        stage('Checkstyle') {
+            steps {
+                sh 'mvn checkstyle:checkstyle'
+            }
+        }
     }
 }
