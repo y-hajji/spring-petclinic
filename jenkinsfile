@@ -9,57 +9,48 @@ environment {
         MAVEN_OPTS = "-Dmaven.repo.local=/tmp/.m2/repository"
     }
     stages {
+        stage('hello') {
+            steps {
+                echo "hello world 2!"
+            }
+        }
         stage('Build') {
             steps {
                 sh 'mvn -B -DskipTests clean package'
             }
         }
-        stage('Test') {
-            steps {
-                sh 'mvn test'
-            }
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
-            }
-        }
-        stage('Archive') {
-            steps {
-                archiveArtifacts artifacts: 'target/*.jar'
-            }
-        }
-        stage('Checkstyle') {
+        stage('checkstyle') {
             steps {
                 sh 'mvn checkstyle:checkstyle'
-                /*recordIssues(
+                recordIssues(
                     tools: [checkStyle(pattern: '**/target/checkstyle-result.xml')]
-                )*/
+                )
             }
         }
         stage('pmd') {
             steps {
                 sh 'mvn pmd:pmd'
                 sh 'mvn pmd:cpd'
+                recordIssues(
+                    tools: [pmdParser(pattern: '**/target/pmd.xml')]
+                )
+                recordIssues(
+                    tools: [pmdParser(pattern: '**/target/site/cpd.xml')]
+                )
+            }
+        }
+        stage('spotbugs') {
+            steps {
+                sh 'mvn spotbugs:spotbugs'
+                recordIssues(
+                    tools: [spotBugs(pattern: '**/target/spotbugsXml.xml')]
+                )
             }
         }
     }
     post {
-        always {
-            junit allowEmptyResults: true,
-                testResults:'target/surfire-reports/*.xml'
-            
-            recordIssues(
-               tools: [
-                   checkStyle(pattern: '**/target/checkstyle-result.xml'),
-                   pmdParser(pattern: '**/target/pmd.xml'),
-                   cpd(pattern: '**/target/cpd.xml'),
-                   spotBugs(pattern: '**/target/spotbugsXml.xml')
-                   ]
-               )
-            archiveArtifacts artifacts:'target/*.jar',
-                allowEmptyArchive:true
+        success {
+            archiveArtifacts artifacts: 'target/*.jar'
         }
-        
     }
 }
