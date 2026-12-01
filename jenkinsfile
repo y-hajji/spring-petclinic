@@ -32,15 +32,19 @@ environment {
     }
     post {
         always {
-            junit '**/target/*.xml'
+            junit allowEmptyResults: true,
+                testResults:'target/surfire-reports/*.xml'
+            
             recordIssues(
                tools: [
                    checkStyle(pattern: '**/target/checkstyle-result.xml'),
                    pmdParser(pattern: '**/target/pmd.xml'),
                    cpd(pattern: '**/target/cpd.xml'),
                    spotBugs(pattern: '**/target/spotbugsXml.xml')
-               ]
-           )
+                   ]
+               )
+            archiveArtifacts artifacts:'target/*.jar',
+                allowEmptyArchive:true
         }
         
     }
