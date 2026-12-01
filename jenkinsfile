@@ -29,10 +29,19 @@ environment {
                 archiveArtifacts artifacts: 'target/*.jar'
             }
         }
-        stage('Checkstyle') {
-            steps {
-                sh 'mvn checkstyle:checkstyle'
-            }
+    }
+    post {
+        always {
+            junit '**/target/*.xml'
+            recordIssues(
+               tools: [
+                   checkStyle(pattern: '**/target/checkstyle-result.xml'),
+                   pmdParser(pattern: '**/target/pmd.xml'),
+                   cpd(pattern: '**/target/cpd.xml'),
+                   spotBugs(pattern: '**/target/spotbugsXml.xml')
+               ]
+           )
         }
+        
     }
 }
