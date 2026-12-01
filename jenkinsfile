@@ -29,6 +29,20 @@ environment {
                 archiveArtifacts artifacts: 'target/*.jar'
             }
         }
+        stage('Checkstyle') {
+            steps {
+                sh 'mvn checkstyle:checkstyle'
+                /*recordIssues(
+                    tools: [checkStyle(pattern: '**/target/checkstyle-result.xml')]
+                )*/
+            }
+        }
+        stage('pmd') {
+            steps {
+                sh 'mvn pmd:pmd'
+                sh 'mvn pmd:cpd'
+            }
+        }
     }
     post {
         always {
