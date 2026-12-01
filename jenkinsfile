@@ -35,7 +35,7 @@ environment {
                     tools: [pmdParser(pattern: '**/target/pmd.xml')]
                 )
                 recordIssues(
-                    tools: [pmdParser(pattern: '**/target/site/cpd.xml')]
+                    tools: [cpd(pattern: '**/target/cpd.xml')]
                 )
             }
         }
